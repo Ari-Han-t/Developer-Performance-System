@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ProofTrack API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: User profile (LeetCode/GitHub usernames)
+  - name: challenge
+    description: Active challenge configuration
+  - name: logs
+    description: Daily proof logs
+  - name: dashboard
+    description: Dashboard summaries
+  - name: integrations
+    description: External integration syncs (LeetCode, GitHub)
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,264 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the current user profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update the current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /challenge:
+    get:
+      operationId: getActiveChallenge
+      tags: [challenge]
+      summary: Get the currently active challenge (or null)
+      responses:
+        "200":
+          description: Active challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveChallengeResponse"
+    post:
+      operationId: createChallenge
+      tags: [challenge]
+      summary: Start a new challenge (deactivates any existing one)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChallengeInput"
+      responses:
+        "200":
+          description: Created challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+
+  /challenge/templates:
+    get:
+      operationId: listChallengeTemplates
+      tags: [challenge]
+      summary: List prebuilt challenge templates
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChallengeTemplate"
+
+  /logs:
+    get:
+      operationId: listLogs
+      tags: [logs]
+      summary: List daily logs for the active challenge
+      responses:
+        "200":
+          description: Logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyLog"
+
+  /logs/today:
+    get:
+      operationId: getTodayLog
+      tags: [logs]
+      summary: Get today's log (auto-created if missing)
+      responses:
+        "200":
+          description: Today's log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyLog"
+
+  /logs/today/proof:
+    put:
+      operationId: updateTodayProof
+      tags: [logs]
+      summary: Update today's project proof and reflection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProofInput"
+      responses:
+        "200":
+          description: Updated log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyLog"
+
+  /logs/today/sync:
+    post:
+      operationId: syncToday
+      tags: [logs]
+      summary: Re-sync today's LeetCode and GitHub activity, re-evaluate status
+      responses:
+        "200":
+          description: Updated log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyLog"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: High level totals for the active challenge
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/streak:
+    get:
+      operationId: getStreakInfo
+      tags: [dashboard]
+      summary: Current streak, longest streak, and today's risk window
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+  /dashboard/heatmap:
+    get:
+      operationId: getCalendarHeatmap
+      tags: [dashboard]
+      summary: Per-day status entries for the active challenge calendar
+      responses:
+        "200":
+          description: Heatmap entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapDay"
+
+  /dashboard/weekly-trend:
+    get:
+      operationId: getWeeklyTrend
+      tags: [dashboard]
+      summary: Last 7 days of problems solved and commits
+      responses:
+        "200":
+          description: Weekly trend
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /dashboard/difficulty-mix:
+    get:
+      operationId: getDifficultyMix
+      tags: [dashboard]
+      summary: Easy/Medium/Hard breakdown of solved problems
+      responses:
+        "200":
+          description: Difficulty mix
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DifficultyMix"
+
+  /dashboard/feed:
+    get:
+      operationId: getProofFeed
+      tags: [dashboard]
+      summary: Recent daily proof entries with reflections
+      responses:
+        "200":
+          description: Proof feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProofFeedEntry"
+
+  /integrations/leetcode/preview:
+    get:
+      operationId: previewLeetcode
+      tags: [integrations]
+      summary: Preview today's LeetCode activity for a username (no auth required)
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Live LeetCode snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeetcodeSnapshot"
+
+  /integrations/github/preview:
+    get:
+      operationId: previewGithub
+      tags: [integrations]
+      summary: Preview today's GitHub activity for a username
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Live GitHub snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GithubSnapshot"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +298,376 @@ components:
       properties:
         status:
           type: string
+      required: [status]
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+        displayName:
+          type: string
+          nullable: true
+        leetcodeUsername:
+          type: string
+          nullable: true
+        githubUsername:
+          type: string
+          nullable: true
+        timezone:
+          type: string
+      required: [id, timezone]
+
+    UpdateProfileInput:
+      type: object
+      properties:
+        displayName:
+          type: string
+          nullable: true
+        leetcodeUsername:
+          type: string
+          nullable: true
+        githubUsername:
+          type: string
+          nullable: true
+        timezone:
+          type: string
+
+    Challenge:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        startDate:
+          type: string
+          description: ISO date (YYYY-MM-DD)
+        endDate:
+          type: string
+        durationDays:
+          type: integer
+        focusAreas:
+          type: array
+          items:
+            type: string
+        dailyProblems:
+          type: integer
+        dailyCommits:
+          type: integer
+        requireProjectProof:
+          type: boolean
+        mvdProblems:
+          type: integer
+          description: Minimum Viable Day problem count
+        mvdCommits:
+          type: integer
+        currentDayIndex:
+          type: integer
+          description: 1-based index of today within the challenge
       required:
+        - id
+        - title
+        - startDate
+        - endDate
+        - durationDays
+        - focusAreas
+        - dailyProblems
+        - dailyCommits
+        - requireProjectProof
+        - mvdProblems
+        - mvdCommits
+        - currentDayIndex
+
+    ActiveChallengeResponse:
+      type: object
+      properties:
+        challenge:
+          oneOf:
+            - $ref: "#/components/schemas/Challenge"
+            - type: "null"
+
+    CreateChallengeInput:
+      type: object
+      properties:
+        title:
+          type: string
+        durationDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        focusAreas:
+          type: array
+          items:
+            type: string
+        dailyProblems:
+          type: integer
+          minimum: 0
+        dailyCommits:
+          type: integer
+          minimum: 0
+        requireProjectProof:
+          type: boolean
+        mvdProblems:
+          type: integer
+          minimum: 0
+        mvdCommits:
+          type: integer
+          minimum: 0
+      required:
+        - title
+        - durationDays
+        - focusAreas
+        - dailyProblems
+        - dailyCommits
+        - requireProjectProof
+        - mvdProblems
+        - mvdCommits
+
+    ChallengeTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        tagline:
+          type: string
+        durationDays:
+          type: integer
+        focusAreas:
+          type: array
+          items:
+            type: string
+        dailyProblems:
+          type: integer
+        dailyCommits:
+          type: integer
+        requireProjectProof:
+          type: boolean
+        mvdProblems:
+          type: integer
+        mvdCommits:
+          type: integer
+      required:
+        - id
+        - title
+        - tagline
+        - durationDays
+        - focusAreas
+        - dailyProblems
+        - dailyCommits
+        - requireProjectProof
+        - mvdProblems
+        - mvdCommits
+
+    DailyLogStatus:
+      type: string
+      enum: [pending, complete, saved, failed]
+
+    DailyLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          description: ISO date (YYYY-MM-DD)
+        dayIndex:
+          type: integer
+        problemsSolved:
+          type: integer
+        easyCount:
+          type: integer
+        mediumCount:
+          type: integer
+        hardCount:
+          type: integer
+        commits:
+          type: integer
+        reposTouched:
+          type: integer
+        projectProof:
+          type: string
+          nullable: true
+        reflection:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/DailyLogStatus"
+        lastSyncedAt:
+          type: string
+          nullable: true
+      required:
+        - id
+        - date
+        - dayIndex
+        - problemsSolved
+        - easyCount
+        - mediumCount
+        - hardCount
+        - commits
+        - reposTouched
         - status
 
+    UpdateProofInput:
+      type: object
+      properties:
+        projectProof:
+          type: string
+          nullable: true
+        reflection:
+          type: string
+          nullable: true
+
+    DashboardSummary:
+      type: object
+      properties:
+        challengeTitle:
+          type: string
+        currentDayIndex:
+          type: integer
+        totalDays:
+          type: integer
+        daysCompleted:
+          type: integer
+        daysSaved:
+          type: integer
+        daysFailed:
+          type: integer
+        completionPercent:
+          type: number
+        totalProblemsSolved:
+          type: integer
+        totalCommits:
+          type: integer
+        averageProblemsPerDay:
+          type: number
+      required:
+        - challengeTitle
+        - currentDayIndex
+        - totalDays
+        - daysCompleted
+        - daysSaved
+        - daysFailed
+        - completionPercent
+        - totalProblemsSolved
+        - totalCommits
+        - averageProblemsPerDay
+
+    StreakInfo:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        atRisk:
+          type: boolean
+        hoursLeft:
+          type: integer
+        todayStatus:
+          $ref: "#/components/schemas/DailyLogStatus"
+      required: [currentStreak, longestStreak, atRisk, hoursLeft, todayStatus]
+
+    HeatmapDay:
+      type: object
+      properties:
+        date:
+          type: string
+        dayIndex:
+          type: integer
+        status:
+          $ref: "#/components/schemas/DailyLogStatus"
+        problemsSolved:
+          type: integer
+        commits:
+          type: integer
+        intensity:
+          type: integer
+          description: 0-4 intensity for heatmap rendering
+      required: [date, dayIndex, status, problemsSolved, commits, intensity]
+
+    TrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        dayLabel:
+          type: string
+        problems:
+          type: integer
+        commits:
+          type: integer
+      required: [date, dayLabel, problems, commits]
+
+    DifficultyMix:
+      type: object
+      properties:
+        easy:
+          type: integer
+        medium:
+          type: integer
+        hard:
+          type: integer
+      required: [easy, medium, hard]
+
+    ProofFeedEntry:
+      type: object
+      properties:
+        date:
+          type: string
+        dayIndex:
+          type: integer
+        problemsSolved:
+          type: integer
+        commits:
+          type: integer
+        status:
+          $ref: "#/components/schemas/DailyLogStatus"
+        projectProof:
+          type: string
+          nullable: true
+        reflection:
+          type: string
+          nullable: true
+      required: [date, dayIndex, problemsSolved, commits, status]
+
+    LeetcodeSnapshot:
+      type: object
+      properties:
+        username:
+          type: string
+        totalSolved:
+          type: integer
+        easySolved:
+          type: integer
+        mediumSolved:
+          type: integer
+        hardSolved:
+          type: integer
+        ranking:
+          type: integer
+          nullable: true
+        ok:
+          type: boolean
+        message:
+          type: string
+          nullable: true
+      required: [username, totalSolved, easySolved, mediumSolved, hardSolved, ok]
+
+    GithubSnapshot:
+      type: object
+      properties:
+        username:
+          type: string
+        commitsToday:
+          type: integer
+        reposTouchedToday:
+          type: integer
+        ok:
+          type: boolean
+        message:
+          type: string
+          nullable: true
+      required: [username, commitsToday, reposTouchedToday, ok]

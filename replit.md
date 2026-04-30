@@ -4,6 +4,19 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## Artifacts
+
+- **prooftrack** (`artifacts/prooftrack`, web) — Developer accountability OS for CS students prepping for internships. Tracks LeetCode problems and GitHub commits, enforces daily targets with streak pressure and verdict statuses (Complete / Saved / Failed / Pending). Single-user MVP, no auth. Dark "pilot HUD" theme. React + Vite + wouter + react-query + recharts. Mounted at `/`.
+- **api-server** (`artifacts/api-server`, api) — Express 5 API mounted at `/api`. Routes: profile, challenge (+ templates), logs (today / proof / sync), dashboard (summary, streak, heatmap, weekly-trend, difficulty-mix, feed), integrations (leetcode/github preview). External fetchers for LeetCode public GraphQL and GitHub public events API (optional `GITHUB_TOKEN` env var). Anti-cheat: dedupes commit SHAs and filters junk messages.
+- **mockup-sandbox** (`artifacts/mockup-sandbox`, design) — Component preview server mounted at `/__mockup`.
+
+## Domain model
+
+- Single user (singleton row id=1, auto-created). Optional LeetCode + GitHub usernames, IANA timezone.
+- One active `Challenge` per user with `dailyProblems`, `dailyCommits`, `requireProjectProof`, plus MVD ("minimum viable day") fallback thresholds.
+- Per-day `DailyLog` keyed by `(challengeId, date)`. Status is recomputed on each sync/proof update: `complete` (all targets met) > `saved` (MVD met) > `pending` (today, not yet failed) > `failed` (past day, MVD not met).
+- LeetCode totals are cumulative; we capture a per-day baseline on first sync and count problems-solved-today as the delta.
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces
