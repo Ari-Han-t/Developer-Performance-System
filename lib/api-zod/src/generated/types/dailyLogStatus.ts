@@ -14,4 +14,5 @@ export const DailyLogStatus = {
   complete: "complete",
   saved: "saved",
   failed: "failed",
+  paused: "paused",
 } as const;

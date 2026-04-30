@@ -4,6 +4,7 @@ import {
   useGetStreakInfo,
   useGetWeeklyTrend,
   useGetDifficultyMix,
+  useGetTodayLog,
   useSyncToday,
   getGetTodayLogQueryKey,
   getGetStreakInfoQueryKey,
@@ -13,13 +14,14 @@ import {
   getGetCalendarHeatmapQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, GitCommit, Target, Trophy, Flame, AlertTriangle, RefreshCw } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Activity, GitCommit, Target, Flame, AlertTriangle, RefreshCw, CheckCircle2, Circle, Pause, ClipboardList, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
+import { ProtocolControl } from "@/components/protocol-control";
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell,
   PieChart, Pie
@@ -49,6 +51,10 @@ export default function Dashboard() {
     query: { enabled: hasChallenge, queryKey: getGetDifficultyMixQueryKey() }
   });
 
+  const { data: todayLog } = useGetTodayLog({
+    query: { enabled: hasChallenge, queryKey: getGetTodayLogQueryKey() }
+  });
+
   const syncToday = useSyncToday();
 
   const handleSync = () => {
@@ -67,6 +73,8 @@ export default function Dashboard() {
       }
     });
   };
+
+  const isPaused = challenge?.status === "paused";
 
   if (challengeLoading) {
     return (
@@ -108,9 +116,34 @@ export default function Dashboard() {
       case "complete": return "text-chart-1 border-chart-1 bg-chart-1/10";
       case "saved": return "text-chart-2 border-chart-2 bg-chart-2/10";
       case "failed": return "text-chart-3 border-chart-3 bg-chart-3/10";
-      default: return "text-chart-4 border-chart-4 bg-chart-4/10";
+      case "paused": return "text-sky-400 border-sky-500/50 bg-sky-500/10";
+      default: return "text-muted-foreground border-border bg-secondary";
     }
   };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "pending": return "Awaiting Execution";
+      case "complete": return "Mission Accomplished";
+      case "saved": return "Minimum Viable Day";
+      case "failed": return "Execution Failed";
+      case "paused": return "Protocol Paused";
+      default: return status;
+    }
+  };
+
+  // Today's remaining objectives
+  const dailyProblems = challenge?.dailyProblems ?? 0;
+  const dailyCommits = challenge?.dailyCommits ?? 0;
+  const requireProof = challenge?.requireProjectProof ?? false;
+  const problemsDone = todayLog?.problemsSolved ?? 0;
+  const commitsDone = todayLog?.commits ?? 0;
+  const proofDone = !!todayLog?.projectProof && todayLog.projectProof.trim().length > 0;
+  const problemsRemaining = Math.max(0, dailyProblems - problemsDone);
+  const commitsRemaining = Math.max(0, dailyCommits - commitsDone);
+  const problemsPct = dailyProblems > 0 ? Math.min(100, (problemsDone / dailyProblems) * 100) : 100;
+  const commitsPct = dailyCommits > 0 ? Math.min(100, (commitsDone / dailyCommits) * 100) : 100;
+  const allTargetsHit = problemsRemaining === 0 && commitsRemaining === 0 && (!requireProof || proofDone);
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -124,27 +157,47 @@ export default function Dashboard() {
           </p>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           {streak?.todayStatus && (
             <div className={`px-4 py-2 rounded font-mono font-bold uppercase tracking-wider text-sm border ${getStatusColor(streak.todayStatus)}`}>
-              {streak.todayStatus === "pending" ? "Awaiting Execution" : 
-               streak.todayStatus === "complete" ? "Mission Accomplished" : 
-               streak.todayStatus === "saved" ? "Minimum Viable Day" : "Execution Failed"}
+              {getStatusLabel(streak.todayStatus)}
             </div>
           )}
-          <Button 
-            variant="outline" 
-            onClick={handleSync}
-            disabled={syncToday.isPending}
-            className="font-mono text-xs h-10 border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
-          >
-            <RefreshCw className={`mr-2 h-4 w-4 ${syncToday.isPending ? "animate-spin" : ""}`} />
-            SYNC TELEMETRY
-          </Button>
+          {!isPaused && (
+            <Button 
+              variant="outline" 
+              onClick={handleSync}
+              disabled={syncToday.isPending}
+              className="font-mono text-xs h-10 border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
+            >
+              <RefreshCw className={`mr-2 h-4 w-4 ${syncToday.isPending ? "animate-spin" : ""}`} />
+              SYNC TELEMETRY
+            </Button>
+          )}
+          {challenge?.status && (
+            <ProtocolControl status={challenge.status} />
+          )}
         </div>
       </div>
 
-      {streak?.atRisk && streak.todayStatus === "pending" && (
+      {isPaused && (
+        <div className="bg-sky-500/10 border border-sky-500/40 p-4 flex items-start gap-3 rounded-md">
+          <Pause className="h-5 w-5 shrink-0 mt-0.5 text-sky-400" />
+          <div className="flex-1">
+            <h3 className="font-bold uppercase tracking-wide text-sm font-mono text-sky-400">Protocol Paused</h3>
+            <p className="text-sm text-foreground/90 mt-1">
+              Clock stopped on <span className="font-mono">{challenge?.pausedAt}</span>. Streak is frozen. Your end date will extend by the number of paused days when you resume.
+            </p>
+            {challenge?.pauseReason && (
+              <p className="text-xs text-muted-foreground mt-2 font-mono">
+                Reason: {challenge.pauseReason}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!isPaused && streak?.atRisk && streak.todayStatus === "pending" && (
         <div className="bg-destructive/10 border border-destructive/30 text-destructive p-4 flex items-start gap-3 rounded-md">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <div>
@@ -154,6 +207,81 @@ export default function Dashboard() {
             </p>
           </div>
         </div>
+      )}
+
+      {/* Today's Objectives */}
+      {!isPaused && (
+        <Card className="border-border bg-card shadow-none">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-primary" />
+                Today's Objectives
+              </CardTitle>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setLocation("/today")}
+                className="font-mono text-xs h-8 text-primary hover:bg-primary/10 hover:text-primary"
+              >
+                Open Verification <ArrowRight className="ml-1 h-3 w-3" />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {allTargetsHit ? (
+              <div className="flex items-center gap-3 text-chart-1 py-2">
+                <CheckCircle2 className="h-5 w-5" />
+                <p className="font-mono text-sm uppercase tracking-wider">
+                  All targets hit. Lock it in via the verification page.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <ObjectiveRow
+                  label="Problems"
+                  done={problemsDone}
+                  target={dailyProblems}
+                  remaining={problemsRemaining}
+                  pct={problemsPct}
+                  unit="solved"
+                />
+                <ObjectiveRow
+                  label="Commits"
+                  done={commitsDone}
+                  target={dailyCommits}
+                  remaining={commitsRemaining}
+                  pct={commitsPct}
+                  unit="pushed"
+                />
+                {requireProof && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider">
+                      <span className="text-muted-foreground">Project Proof</span>
+                      {proofDone ? (
+                        <span className="text-chart-1 flex items-center gap-1">
+                          <CheckCircle2 className="h-3 w-3" /> Logged
+                        </span>
+                      ) : (
+                        <span className="text-chart-3 flex items-center gap-1">
+                          <Circle className="h-3 w-3" /> Pending
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-2xl font-bold font-mono">
+                      {proofDone ? "✓" : "—"}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {proofDone
+                        ? "Evidence on file."
+                        : "Submit shipped proof on the verification page."}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {/* Metrics Row */}
@@ -319,6 +447,43 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+function ObjectiveRow({
+  label,
+  done,
+  target,
+  remaining,
+  pct,
+  unit,
+}: {
+  label: string;
+  done: number;
+  target: number;
+  remaining: number;
+  pct: number;
+  unit: string;
+}) {
+  const hit = remaining === 0;
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider">
+        <span className="text-muted-foreground">{label}</span>
+        {hit ? (
+          <span className="text-chart-1 flex items-center gap-1">
+            <CheckCircle2 className="h-3 w-3" /> Hit
+          </span>
+        ) : (
+          <span className="text-chart-3">{remaining} to go</span>
+        )}
+      </div>
+      <div className="text-2xl font-bold font-mono">
+        {done}<span className="text-muted-foreground text-base"> / {target}</span>
+      </div>
+      <Progress value={pct} className="h-1 bg-secondary" />
+      <p className="text-xs text-muted-foreground">{unit}</p>
     </div>
   );
 }

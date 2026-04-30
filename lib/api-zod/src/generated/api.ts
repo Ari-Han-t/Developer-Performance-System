@@ -64,6 +64,15 @@ export const GetActiveChallengeResponse = zod.object({
         currentDayIndex: zod
           .number()
           .describe("1-based index of today within the challenge"),
+        status: zod.enum(["active", "paused", "cancelled", "completed"]),
+        pausedAt: zod
+          .string()
+          .nullish()
+          .describe("ISO date the current pause started (null when active)"),
+        pauseReason: zod.string().nullish(),
+        totalPauseDays: zod
+          .number()
+          .describe("Cumulative days the challenge has been paused"),
       }),
       zod.null(),
     ])
@@ -109,6 +118,15 @@ export const CreateChallengeResponse = zod.object({
   currentDayIndex: zod
     .number()
     .describe("1-based index of today within the challenge"),
+  status: zod.enum(["active", "paused", "cancelled", "completed"]),
+  pausedAt: zod
+    .string()
+    .nullish()
+    .describe("ISO date the current pause started (null when active)"),
+  pauseReason: zod.string().nullish(),
+  totalPauseDays: zod
+    .number()
+    .describe("Cumulative days the challenge has been paused"),
 });
 
 /**
@@ -131,6 +149,79 @@ export const ListChallengeTemplatesResponse = zod.array(
 );
 
 /**
+ * @summary Pause the active challenge (vacation, illness, etc.)
+ */
+export const PauseChallengeBody = zod.object({
+  reason: zod.string(),
+});
+
+export const PauseChallengeResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  startDate: zod.string().describe("ISO date (YYYY-MM-DD)"),
+  endDate: zod.string(),
+  durationDays: zod.number(),
+  focusAreas: zod.array(zod.string()),
+  dailyProblems: zod.number(),
+  dailyCommits: zod.number(),
+  requireProjectProof: zod.boolean(),
+  mvdProblems: zod.number().describe("Minimum Viable Day problem count"),
+  mvdCommits: zod.number(),
+  currentDayIndex: zod
+    .number()
+    .describe("1-based index of today within the challenge"),
+  status: zod.enum(["active", "paused", "cancelled", "completed"]),
+  pausedAt: zod
+    .string()
+    .nullish()
+    .describe("ISO date the current pause started (null when active)"),
+  pauseReason: zod.string().nullish(),
+  totalPauseDays: zod
+    .number()
+    .describe("Cumulative days the challenge has been paused"),
+});
+
+/**
+ * @summary Resume a paused challenge; extends end date by paused days
+ */
+export const ResumeChallengeResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  startDate: zod.string().describe("ISO date (YYYY-MM-DD)"),
+  endDate: zod.string(),
+  durationDays: zod.number(),
+  focusAreas: zod.array(zod.string()),
+  dailyProblems: zod.number(),
+  dailyCommits: zod.number(),
+  requireProjectProof: zod.boolean(),
+  mvdProblems: zod.number().describe("Minimum Viable Day problem count"),
+  mvdCommits: zod.number(),
+  currentDayIndex: zod
+    .number()
+    .describe("1-based index of today within the challenge"),
+  status: zod.enum(["active", "paused", "cancelled", "completed"]),
+  pausedAt: zod
+    .string()
+    .nullish()
+    .describe("ISO date the current pause started (null when active)"),
+  pauseReason: zod.string().nullish(),
+  totalPauseDays: zod
+    .number()
+    .describe("Cumulative days the challenge has been paused"),
+});
+
+/**
+ * @summary Cancel the active challenge
+ */
+export const CancelChallengeBody = zod.object({
+  reason: zod.string(),
+});
+
+export const CancelChallengeResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
  * @summary List daily logs for the active challenge
  */
 export const ListLogsResponseItem = zod.object({
@@ -145,7 +236,7 @@ export const ListLogsResponseItem = zod.object({
   reposTouched: zod.number(),
   projectProof: zod.string().nullish(),
   reflection: zod.string().nullish(),
-  status: zod.enum(["pending", "complete", "saved", "failed"]),
+  status: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
   lastSyncedAt: zod.string().nullish(),
 });
 export const ListLogsResponse = zod.array(ListLogsResponseItem);
@@ -165,7 +256,7 @@ export const GetTodayLogResponse = zod.object({
   reposTouched: zod.number(),
   projectProof: zod.string().nullish(),
   reflection: zod.string().nullish(),
-  status: zod.enum(["pending", "complete", "saved", "failed"]),
+  status: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
   lastSyncedAt: zod.string().nullish(),
 });
 
@@ -189,7 +280,7 @@ export const UpdateTodayProofResponse = zod.object({
   reposTouched: zod.number(),
   projectProof: zod.string().nullish(),
   reflection: zod.string().nullish(),
-  status: zod.enum(["pending", "complete", "saved", "failed"]),
+  status: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
   lastSyncedAt: zod.string().nullish(),
 });
 
@@ -208,7 +299,7 @@ export const SyncTodayResponse = zod.object({
   reposTouched: zod.number(),
   projectProof: zod.string().nullish(),
   reflection: zod.string().nullish(),
-  status: zod.enum(["pending", "complete", "saved", "failed"]),
+  status: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
   lastSyncedAt: zod.string().nullish(),
 });
 
@@ -222,6 +313,7 @@ export const GetDashboardSummaryResponse = zod.object({
   daysCompleted: zod.number(),
   daysSaved: zod.number(),
   daysFailed: zod.number(),
+  daysPaused: zod.number(),
   completionPercent: zod.number(),
   totalProblemsSolved: zod.number(),
   totalCommits: zod.number(),
@@ -236,7 +328,7 @@ export const GetStreakInfoResponse = zod.object({
   longestStreak: zod.number(),
   atRisk: zod.boolean(),
   hoursLeft: zod.number(),
-  todayStatus: zod.enum(["pending", "complete", "saved", "failed"]),
+  todayStatus: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
 });
 
 /**
@@ -245,7 +337,7 @@ export const GetStreakInfoResponse = zod.object({
 export const GetCalendarHeatmapResponseItem = zod.object({
   date: zod.string(),
   dayIndex: zod.number(),
-  status: zod.enum(["pending", "complete", "saved", "failed"]),
+  status: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
   problemsSolved: zod.number(),
   commits: zod.number(),
   intensity: zod.number().describe("0-4 intensity for heatmap rendering"),
@@ -282,7 +374,7 @@ export const GetProofFeedResponseItem = zod.object({
   dayIndex: zod.number(),
   problemsSolved: zod.number(),
   commits: zod.number(),
-  status: zod.enum(["pending", "complete", "saved", "failed"]),
+  status: zod.enum(["pending", "complete", "saved", "failed", "paused"]),
   projectProof: zod.string().nullish(),
   reflection: zod.string().nullish(),
 });

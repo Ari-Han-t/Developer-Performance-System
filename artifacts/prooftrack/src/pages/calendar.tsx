@@ -4,7 +4,7 @@ import type { HeatmapDay } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Calendar as CalendarIcon, CheckCircle2, AlertTriangle, XCircle, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, AlertTriangle, XCircle, Clock, Pause } from "lucide-react";
 import { format, parseISO } from "date-fns";
 
 export default function Calendar() {
@@ -40,6 +40,7 @@ export default function Calendar() {
     if (status === "failed") return "bg-chart-3 animate-pulse border-chart-3 shadow-[0_0_10px_hsl(var(--chart-3)/0.5)]";
     if (status === "pending") return "bg-card border-border hover:bg-secondary";
     if (status === "saved") return "bg-chart-2/80 border-chart-2/50";
+    if (status === "paused") return "bg-sky-500/20 border-sky-500/40 [background-image:repeating-linear-gradient(45deg,transparent,transparent_3px,hsl(199_89%_48%/0.25)_3px,hsl(199_89%_48%/0.25)_6px)]";
     
     // complete status - gradient intensity
     switch(intensity) {
@@ -57,6 +58,7 @@ export default function Calendar() {
       case "saved": return <AlertTriangle className="h-5 w-5 text-chart-2" />;
       case "failed": return <XCircle className="h-5 w-5 text-chart-3" />;
       case "pending": return <Clock className="h-5 w-5 text-muted-foreground" />;
+      case "paused": return <Pause className="h-5 w-5 text-sky-400" />;
       default: return null;
     }
   };
@@ -86,6 +88,7 @@ export default function Calendar() {
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1"><div className="w-3 h-3 bg-chart-3 border border-chart-3/50" /> Failed</span>
               <span className="flex items-center gap-1"><div className="w-3 h-3 bg-chart-2 border border-chart-2/50" /> Saved</span>
+              <span className="flex items-center gap-1"><div className="w-3 h-3 bg-sky-500/30 border border-sky-500/50" /> Paused</span>
               <span className="flex items-center gap-1"><div className="w-3 h-3 bg-primary border border-primary/50" /> Complete</span>
             </div>
             <span>Day {challenge.durationDays}</span>

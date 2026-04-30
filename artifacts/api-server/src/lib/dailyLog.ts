@@ -6,7 +6,14 @@ import type { User } from "@workspace/db";
 import { fetchLeetcodeStats } from "./leetcode";
 import { fetchGithubActivityForDate } from "./github";
 
-export type LogStatus = "pending" | "complete" | "saved" | "failed";
+export type LogStatus = "pending" | "complete" | "saved" | "failed" | "paused";
+
+export class ChallengePausedError extends Error {
+  constructor() {
+    super("Challenge is paused");
+    this.name = "ChallengePausedError";
+  }
+}
 
 export async function getActiveChallenge(
   userId: number,
@@ -68,13 +75,15 @@ export async function ensureLogExists(
     );
   if (existing) return existing;
   const dayIndex = dayIndexFor(challenge, isoDate);
+  const initialStatus: LogStatus =
+    challenge.status === "paused" ? "paused" : "pending";
   const [created] = await db
     .insert(dailyLogsTable)
     .values({
       challengeId: challenge.id,
       date: isoDate,
       dayIndex,
-      status: "pending",
+      status: initialStatus,
     })
     .returning();
   if (!created) throw new Error("Failed to create daily log");
@@ -89,6 +98,9 @@ export async function syncDailyLog(
   challenge: Challenge,
   isoDate: string,
 ): Promise<DailyLog> {
+  if (challenge.status === "paused") {
+    throw new ChallengePausedError();
+  }
   const log = await ensureLogExists(challenge, isoDate);
   const isToday = isoDate === todayInTimezone(user.timezone);
 
@@ -193,5 +205,13 @@ export function challengeToWire(challenge: Challenge, todayIso: string) {
       1,
       Math.min(challenge.durationDays, dayIndexFor(challenge, todayIso)),
     ),
+    status: challenge.status as
+      | "active"
+      | "paused"
+      | "cancelled"
+      | "completed",
+    pausedAt: challenge.pausedAt,
+    pauseReason: challenge.pauseReason,
+    totalPauseDays: challenge.totalPauseDays,
   };
 }

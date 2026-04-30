@@ -18,6 +18,8 @@ import type {
 
 import type {
   ActiveChallengeResponse,
+  CancelChallengeInput,
+  CancelChallengeResult,
   Challenge,
   ChallengeTemplate,
   CreateChallengeInput,
@@ -28,6 +30,7 @@ import type {
   HealthStatus,
   HeatmapDay,
   LeetcodeSnapshot,
+  PauseChallengeInput,
   PreviewGithubParams,
   PreviewLeetcodeParams,
   Profile,
@@ -517,6 +520,259 @@ export function useListChallengeTemplates<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Pause the active challenge (vacation, illness, etc.)
+ */
+export const getPauseChallengeUrl = () => {
+  return `/api/challenge/pause`;
+};
+
+export const pauseChallenge = async (
+  pauseChallengeInput: PauseChallengeInput,
+  options?: RequestInit,
+): Promise<Challenge> => {
+  return customFetch<Challenge>(getPauseChallengeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(pauseChallengeInput),
+  });
+};
+
+export const getPauseChallengeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pauseChallenge>>,
+    TError,
+    { data: BodyType<PauseChallengeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pauseChallenge>>,
+  TError,
+  { data: BodyType<PauseChallengeInput> },
+  TContext
+> => {
+  const mutationKey = ["pauseChallenge"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pauseChallenge>>,
+    { data: BodyType<PauseChallengeInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return pauseChallenge(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PauseChallengeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pauseChallenge>>
+>;
+export type PauseChallengeMutationBody = BodyType<PauseChallengeInput>;
+export type PauseChallengeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Pause the active challenge (vacation, illness, etc.)
+ */
+export const usePauseChallenge = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pauseChallenge>>,
+    TError,
+    { data: BodyType<PauseChallengeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof pauseChallenge>>,
+  TError,
+  { data: BodyType<PauseChallengeInput> },
+  TContext
+> => {
+  return useMutation(getPauseChallengeMutationOptions(options));
+};
+
+/**
+ * @summary Resume a paused challenge; extends end date by paused days
+ */
+export const getResumeChallengeUrl = () => {
+  return `/api/challenge/resume`;
+};
+
+export const resumeChallenge = async (
+  options?: RequestInit,
+): Promise<Challenge> => {
+  return customFetch<Challenge>(getResumeChallengeUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getResumeChallengeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resumeChallenge>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resumeChallenge>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["resumeChallenge"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resumeChallenge>>,
+    void
+  > = () => {
+    return resumeChallenge(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ResumeChallengeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof resumeChallenge>>
+>;
+
+export type ResumeChallengeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Resume a paused challenge; extends end date by paused days
+ */
+export const useResumeChallenge = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resumeChallenge>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof resumeChallenge>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getResumeChallengeMutationOptions(options));
+};
+
+/**
+ * @summary Cancel the active challenge
+ */
+export const getCancelChallengeUrl = () => {
+  return `/api/challenge/cancel`;
+};
+
+export const cancelChallenge = async (
+  cancelChallengeInput: CancelChallengeInput,
+  options?: RequestInit,
+): Promise<CancelChallengeResult> => {
+  return customFetch<CancelChallengeResult>(getCancelChallengeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(cancelChallengeInput),
+  });
+};
+
+export const getCancelChallengeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cancelChallenge>>,
+    TError,
+    { data: BodyType<CancelChallengeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof cancelChallenge>>,
+  TError,
+  { data: BodyType<CancelChallengeInput> },
+  TContext
+> => {
+  const mutationKey = ["cancelChallenge"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof cancelChallenge>>,
+    { data: BodyType<CancelChallengeInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return cancelChallenge(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CancelChallengeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof cancelChallenge>>
+>;
+export type CancelChallengeMutationBody = BodyType<CancelChallengeInput>;
+export type CancelChallengeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Cancel the active challenge
+ */
+export const useCancelChallenge = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cancelChallenge>>,
+    TError,
+    { data: BodyType<CancelChallengeInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof cancelChallenge>>,
+  TError,
+  { data: BodyType<CancelChallengeInput> },
+  TContext
+> => {
+  return useMutation(getCancelChallengeMutationOptions(options));
+};
 
 /**
  * @summary List daily logs for the active challenge

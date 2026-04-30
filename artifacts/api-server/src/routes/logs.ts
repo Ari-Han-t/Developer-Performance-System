@@ -11,6 +11,7 @@ import {
 import { getOrCreateUser } from "../lib/user";
 import { todayInTimezone } from "../lib/dates";
 import {
+  ChallengePausedError,
   ensureLogExists,
   evaluateStatus,
   getActiveChallenge,
@@ -59,6 +60,10 @@ router.put("/logs/today/proof", async (req, res): Promise<void> => {
     res.status(404).json({ error: "No active challenge" });
     return;
   }
+  if (challenge.status === "paused") {
+    res.status(409).json({ error: "Challenge is paused" });
+    return;
+  }
   const today = todayInTimezone(user.timezone);
   const log = await ensureLogExists(challenge, today);
   const newProjectProof =
@@ -102,8 +107,16 @@ router.post("/logs/today/sync", async (_req, res): Promise<void> => {
     return;
   }
   const today = todayInTimezone(user.timezone);
-  const log = await syncDailyLog(user, challenge, today);
-  res.json(SyncTodayResponse.parse(logToWire(log)));
+  try {
+    const log = await syncDailyLog(user, challenge, today);
+    res.json(SyncTodayResponse.parse(logToWire(log)));
+  } catch (err) {
+    if (err instanceof ChallengePausedError) {
+      res.status(409).json({ error: "Challenge is paused" });
+      return;
+    }
+    throw err;
+  }
 });
 
 export default router;

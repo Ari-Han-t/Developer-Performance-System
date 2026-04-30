@@ -7,7 +7,10 @@
  */
 
 export * from "./activeChallengeResponse";
+export * from "./cancelChallengeInput";
+export * from "./cancelChallengeResult";
 export * from "./challenge";
+export * from "./challengeStatus";
 export * from "./challengeTemplate";
 export * from "./createChallengeInput";
 export * from "./dailyLog";
@@ -18,6 +21,7 @@ export * from "./githubSnapshot";
 export * from "./healthStatus";
 export * from "./heatmapDay";
 export * from "./leetcodeSnapshot";
+export * from "./pauseChallengeInput";
 export * from "./previewGithubParams";
 export * from "./previewLeetcodeParams";
 export * from "./profile";

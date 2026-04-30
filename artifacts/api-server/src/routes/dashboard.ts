@@ -31,6 +31,7 @@ function intensityFor(
 ): number {
   if (status === "failed") return 0;
   if (status === "pending") return 0;
+  if (status === "paused") return 1;
   if (status === "saved") return 2;
   // complete
   const score = problems + commits;
@@ -54,12 +55,14 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
   let daysCompleted = 0;
   let daysSaved = 0;
   let daysFailed = 0;
+  let daysPaused = 0;
   let totalProblems = 0;
   let totalCommits = 0;
   for (const log of logs) {
     if (log.status === "complete") daysCompleted += 1;
     else if (log.status === "saved") daysSaved += 1;
     else if (log.status === "failed") daysFailed += 1;
+    else if (log.status === "paused") daysPaused += 1;
     totalProblems += log.problemsSolved;
     totalCommits += log.commits;
   }
@@ -67,7 +70,7 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
     1,
     Math.min(challenge.durationDays, dayIndexFor(challenge, today)),
   );
-  const elapsed = Math.max(1, currentDayIndex);
+  const elapsed = Math.max(1, currentDayIndex - daysPaused);
   const completionPercent = (daysCompleted / challenge.durationDays) * 100;
   res.json(
     GetDashboardSummaryResponse.parse({
@@ -77,6 +80,7 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
       daysCompleted,
       daysSaved,
       daysFailed,
+      daysPaused,
       completionPercent,
       totalProblemsSolved: totalProblems,
       totalCommits,
@@ -111,7 +115,9 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
     if (log.status === "complete" || log.status === "saved") {
       currentStreak += 1;
     } else if (cursor === today && log.status === "pending") {
-      // skip today silently
+      // skip today silently — streak is preserved while today is unfinished
+    } else if (log.status === "paused") {
+      // paused days don't add to the streak but don't break it either
     } else {
       break;
     }
@@ -129,6 +135,8 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
       if (run > longest) longest = run;
     } else if (day === today && log && log.status === "pending") {
       // don't break the running streak just because today isn't done yet
+    } else if (log && log.status === "paused") {
+      // paused days are neutral — keep the run alive
     } else {
       run = 0;
     }
@@ -139,9 +147,14 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
     | "pending"
     | "complete"
     | "saved"
-    | "failed";
+    | "failed"
+    | "paused";
   const hoursLeft = hoursLeftInDay(user.timezone);
-  const atRisk = todayStatus !== "complete" && todayStatus !== "saved";
+  const atRisk =
+    challenge.status === "active" &&
+    todayStatus !== "complete" &&
+    todayStatus !== "saved" &&
+    todayStatus !== "paused";
   res.json(
     GetStreakInfoResponse.parse({
       currentStreak,
@@ -171,7 +184,7 @@ router.get("/dashboard/heatmap", async (_req, res): Promise<void> => {
   const entries: {
     date: string;
     dayIndex: number;
-    status: "pending" | "complete" | "saved" | "failed";
+    status: "pending" | "complete" | "saved" | "failed" | "paused";
     problemsSolved: number;
     commits: number;
     intensity: number;
@@ -179,7 +192,8 @@ router.get("/dashboard/heatmap", async (_req, res): Promise<void> => {
   for (let i = 0; i < challenge.durationDays; i += 1) {
     const date = addDaysToDate(challenge.startDate, i);
     const log = byDate.get(date);
-    let status: "pending" | "complete" | "saved" | "failed" = "pending";
+    let status: "pending" | "complete" | "saved" | "failed" | "paused" =
+      "pending";
     if (log) {
       status = log.status as typeof status;
     } else if (date < today) {
@@ -281,7 +295,12 @@ router.get("/dashboard/feed", async (_req, res): Promise<void> => {
     dayIndex: l.dayIndex,
     problemsSolved: l.problemsSolved,
     commits: l.commits,
-    status: l.status as "pending" | "complete" | "saved" | "failed",
+    status: l.status as
+      | "pending"
+      | "complete"
+      | "saved"
+      | "failed"
+      | "paused",
     projectProof: l.projectProof,
     reflection: l.reflection,
   }));

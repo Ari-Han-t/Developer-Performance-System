@@ -14,7 +14,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 - Single user (singleton row id=1, auto-created). Optional LeetCode + GitHub usernames, IANA timezone.
 - One active `Challenge` per user with `dailyProblems`, `dailyCommits`, `requireProjectProof`, plus MVD ("minimum viable day") fallback thresholds.
-- Per-day `DailyLog` keyed by `(challengeId, date)`. Status is recomputed on each sync/proof update: `complete` (all targets met) > `saved` (MVD met) > `pending` (today, not yet failed) > `failed` (past day, MVD not met).
+- Challenge has a `status` lifecycle: `active` → (`paused` ↔ `active`) → `cancelled` | `completed`. Pause records `pausedAt` + `pauseReason`; resume backfills the pause window with `paused` daily logs, extends `endDate` + `durationDays` by the days off, and accumulates `totalPauseDays`. Cancel sets `active=false` and stores `cancelReason`.
+- Per-day `DailyLog` keyed by `(challengeId, date)`. Status is recomputed on each sync/proof update: `complete` (all targets met) > `saved` (MVD met) > `pending` (today, not yet failed) > `failed` (past day, MVD not met). `paused` is a neutral status that does not break streaks and skips re-evaluation. Sync and proof endpoints reject (409) when the challenge is paused.
 - LeetCode totals are cumulative; we capture a per-day baseline on first sync and count problems-solved-today as the delta.
 
 ## Stack

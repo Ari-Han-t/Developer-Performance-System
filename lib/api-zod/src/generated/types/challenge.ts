@@ -5,6 +5,7 @@
  * ProofTrack API
  * OpenAPI spec version: 0.1.0
  */
+import type { ChallengeStatus } from "./challengeStatus";
 
 export interface Challenge {
   id: number;
@@ -22,4 +23,10 @@ export interface Challenge {
   mvdCommits: number;
   /** 1-based index of today within the challenge */
   currentDayIndex: number;
+  status: ChallengeStatus;
+  /** ISO date the current pause started (null when active) */
+  pausedAt?: string | null;
+  pauseReason?: string | null;
+  /** Cumulative days the challenge has been paused */
+  totalPauseDays: number;
 }

@@ -13,6 +13,7 @@ export interface DashboardSummary {
   daysCompleted: number;
   daysSaved: number;
   daysFailed: number;
+  daysPaused: number;
   completionPercent: number;
   totalProblemsSolved: number;
   totalCommits: number;

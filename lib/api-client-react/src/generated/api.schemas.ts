@@ -24,6 +24,16 @@ export interface UpdateProfileInput {
   timezone?: string;
 }
 
+export type ChallengeStatus =
+  (typeof ChallengeStatus)[keyof typeof ChallengeStatus];
+
+export const ChallengeStatus = {
+  active: "active",
+  paused: "paused",
+  cancelled: "cancelled",
+  completed: "completed",
+} as const;
+
 export interface Challenge {
   id: number;
   title: string;
@@ -40,6 +50,24 @@ export interface Challenge {
   mvdCommits: number;
   /** 1-based index of today within the challenge */
   currentDayIndex: number;
+  status: ChallengeStatus;
+  /** ISO date the current pause started (null when active) */
+  pausedAt?: string | null;
+  pauseReason?: string | null;
+  /** Cumulative days the challenge has been paused */
+  totalPauseDays: number;
+}
+
+export interface PauseChallengeInput {
+  reason: string;
+}
+
+export interface CancelChallengeInput {
+  reason: string;
+}
+
+export interface CancelChallengeResult {
+  ok: boolean;
 }
 
 export interface ActiveChallengeResponse {
@@ -86,6 +114,7 @@ export const DailyLogStatus = {
   complete: "complete",
   saved: "saved",
   failed: "failed",
+  paused: "paused",
 } as const;
 
 export interface DailyLog {
@@ -117,6 +146,7 @@ export interface DashboardSummary {
   daysCompleted: number;
   daysSaved: number;
   daysFailed: number;
+  daysPaused: number;
   completionPercent: number;
   totalProblemsSolved: number;
   totalCommits: number;

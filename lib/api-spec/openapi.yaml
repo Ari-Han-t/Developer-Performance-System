@@ -109,6 +109,57 @@ paths:
                 items:
                   $ref: "#/components/schemas/ChallengeTemplate"
 
+  /challenge/pause:
+    post:
+      operationId: pauseChallenge
+      tags: [challenge]
+      summary: Pause the active challenge (vacation, illness, etc.)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PauseChallengeInput"
+      responses:
+        "200":
+          description: Updated challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+
+  /challenge/resume:
+    post:
+      operationId: resumeChallenge
+      tags: [challenge]
+      summary: Resume a paused challenge; extends end date by paused days
+      responses:
+        "200":
+          description: Updated challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+
+  /challenge/cancel:
+    post:
+      operationId: cancelChallenge
+      tags: [challenge]
+      summary: Cancel the active challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelChallengeInput"
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelChallengeResult"
+
   /logs:
     get:
       operationId: listLogs
@@ -333,6 +384,10 @@ components:
         timezone:
           type: string
 
+    ChallengeStatus:
+      type: string
+      enum: [active, paused, cancelled, completed]
+
     Challenge:
       type: object
       properties:
@@ -365,6 +420,18 @@ components:
         currentDayIndex:
           type: integer
           description: 1-based index of today within the challenge
+        status:
+          $ref: "#/components/schemas/ChallengeStatus"
+        pausedAt:
+          type: string
+          nullable: true
+          description: ISO date the current pause started (null when active)
+        pauseReason:
+          type: string
+          nullable: true
+        totalPauseDays:
+          type: integer
+          description: Cumulative days the challenge has been paused
       required:
         - id
         - title
@@ -378,6 +445,29 @@ components:
         - mvdProblems
         - mvdCommits
         - currentDayIndex
+        - status
+        - totalPauseDays
+
+    PauseChallengeInput:
+      type: object
+      properties:
+        reason:
+          type: string
+      required: [reason]
+
+    CancelChallengeInput:
+      type: object
+      properties:
+        reason:
+          type: string
+      required: [reason]
+
+    CancelChallengeResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required: [ok]
 
     ActiveChallengeResponse:
       type: object
@@ -463,7 +553,7 @@ components:
 
     DailyLogStatus:
       type: string
-      enum: [pending, complete, saved, failed]
+      enum: [pending, complete, saved, failed, paused]
 
     DailyLog:
       type: object
@@ -535,6 +625,8 @@ components:
           type: integer
         daysFailed:
           type: integer
+        daysPaused:
+          type: integer
         completionPercent:
           type: number
         totalProblemsSolved:
@@ -550,6 +642,7 @@ components:
         - daysCompleted
         - daysSaved
         - daysFailed
+        - daysPaused
         - completionPercent
         - totalProblemsSolved
         - totalCommits

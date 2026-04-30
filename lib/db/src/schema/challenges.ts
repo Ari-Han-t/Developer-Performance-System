@@ -24,6 +24,12 @@ export const challengesTable = pgTable("challenges", {
   mvdProblems: integer("mvd_problems").notNull().default(2),
   mvdCommits: integer("mvd_commits").notNull().default(1),
   active: boolean("active").notNull().default(true),
+  status: text("status").notNull().default("active"),
+  pausedAt: date("paused_at"),
+  pauseReason: text("pause_reason"),
+  totalPauseDays: integer("total_pause_days").notNull().default(0),
+  cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  cancelReason: text("cancel_reason"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
