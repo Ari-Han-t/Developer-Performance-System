@@ -158,3 +158,17 @@ overrides:
   # drizzle-kit uses esbuild internally on an older version that's vulnerable, this overrides it
   "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
   esbuild: "0.27.3"
+  # Security: pin transitive deps to versions that fix known advisories.
+  # picomatch: GHSA-c2c7-rcm5-vvqj (high), GHSA-3v7f-55p6-f55p (medium)
+  "picomatch@2": "2.3.2"
+  "picomatch@4": "4.0.4"
+  # path-to-regexp: GHSA-j3q9-mxjg-w52f (high), GHSA-27v5-c462-wpq7 (medium)
+  "path-to-regexp@8": "8.4.2"
+  # lodash: GHSA-r5fr-rjxr-66jc (high), GHSA-f23m-r3pf-42rh (medium)
+  lodash: "4.18.1"
+  # yaml: GHSA-48c2-rrv3-qjmp (medium)
+  "yaml@2": "2.8.3"
+  # brace-expansion: GHSA-f886-m6hf-6m8v (medium)
+  "brace-expansion@2": "2.0.3"
+  # postcss: GHSA-qx2v-qp2m-jg93 (medium)
+  "postcss@8": "8.5.12"
