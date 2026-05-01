@@ -6,12 +6,13 @@ import {
   UpdateProfileBody,
   UpdateProfileResponse,
 } from "@workspace/api-zod";
-import { getOrCreateUser, SINGLETON_USER_ID } from "../lib/user";
+import { requireUser } from "../lib/user";
 
 const router: IRouter = Router();
 
-router.get("/profile", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/profile", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   res.json(
     GetProfileResponse.parse({
       id: user.id,
@@ -29,7 +30,8 @@ router.put("/profile", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  await getOrCreateUser();
+  const user = await requireUser(req, res);
+  if (!user) return;
   const updates: Record<string, unknown> = {};
   if (parsed.data.displayName !== undefined)
     updates.displayName = parsed.data.displayName;
@@ -42,7 +44,7 @@ router.put("/profile", async (req, res): Promise<void> => {
   const [updated] = await db
     .update(usersTable)
     .set(updates)
-    .where(eq(usersTable.id, SINGLETON_USER_ID))
+    .where(eq(usersTable.id, user.id))
     .returning();
   if (!updated) {
     res.status(500).json({ error: "Failed to update profile" });

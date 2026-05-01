@@ -9,7 +9,7 @@ import {
   GetDifficultyMixResponse,
   GetProofFeedResponse,
 } from "@workspace/api-zod";
-import { getOrCreateUser } from "../lib/user";
+import { requireUser } from "../lib/user";
 import {
   addDaysToDate,
   hoursLeftInDay,
@@ -33,15 +33,15 @@ function intensityFor(
   if (status === "pending") return 0;
   if (status === "paused") return 1;
   if (status === "saved") return 2;
-  // complete
   const score = problems + commits;
   if (score >= 10) return 4;
   if (score >= 6) return 3;
   return 2;
 }
 
-router.get("/dashboard/summary", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/dashboard/summary", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -89,8 +89,9 @@ router.get("/dashboard/summary", async (_req, res): Promise<void> => {
   );
 });
 
-router.get("/dashboard/streak", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/dashboard/streak", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -105,8 +106,6 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
     .orderBy(dailyLogsTable.date);
   const byDate = new Map<string, DailyLog>();
   for (const l of logs) byDate.set(l.date, l);
-  // Current streak: walk back from today, counting complete or saved days,
-  // including today only if it's currently complete or saved.
   let currentStreak = 0;
   let cursor = today;
   while (true) {
@@ -115,16 +114,15 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
     if (log.status === "complete" || log.status === "saved") {
       currentStreak += 1;
     } else if (cursor === today && log.status === "pending") {
-      // skip today silently — streak is preserved while today is unfinished
+      // preserve streak while today is in progress
     } else if (log.status === "paused") {
-      // paused days don't add to the streak but don't break it either
+      // paused is neutral
     } else {
       break;
     }
     cursor = addDaysToDate(cursor, -1);
     if (cursor < challenge.startDate) break;
   }
-  // Longest streak across all days
   let longest = 0;
   let run = 0;
   let day = challenge.startDate;
@@ -134,9 +132,9 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
       run += 1;
       if (run > longest) longest = run;
     } else if (day === today && log && log.status === "pending") {
-      // don't break the running streak just because today isn't done yet
+      // don't break for today
     } else if (log && log.status === "paused") {
-      // paused days are neutral — keep the run alive
+      // neutral
     } else {
       run = 0;
     }
@@ -166,8 +164,9 @@ router.get("/dashboard/streak", async (_req, res): Promise<void> => {
   );
 });
 
-router.get("/dashboard/heatmap", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/dashboard/heatmap", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -180,7 +179,6 @@ router.get("/dashboard/heatmap", async (_req, res): Promise<void> => {
     .where(eq(dailyLogsTable.challengeId, challenge.id));
   const byDate = new Map<string, DailyLog>();
   for (const l of logs) byDate.set(l.date, l);
-
   const entries: {
     date: string;
     dayIndex: number;
@@ -213,8 +211,9 @@ router.get("/dashboard/heatmap", async (_req, res): Promise<void> => {
   res.json(GetCalendarHeatmapResponse.parse(entries));
 });
 
-router.get("/dashboard/weekly-trend", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/dashboard/weekly-trend", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -255,8 +254,9 @@ router.get("/dashboard/weekly-trend", async (_req, res): Promise<void> => {
   res.json(GetWeeklyTrendResponse.parse(points));
 });
 
-router.get("/dashboard/difficulty-mix", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/dashboard/difficulty-mix", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -277,8 +277,9 @@ router.get("/dashboard/difficulty-mix", async (_req, res): Promise<void> => {
   res.json(GetDifficultyMixResponse.parse({ easy, medium, hard }));
 });
 
-router.get("/dashboard/feed", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/dashboard/feed", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.json([]);

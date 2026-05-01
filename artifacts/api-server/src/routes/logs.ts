@@ -8,7 +8,7 @@ import {
   UpdateTodayProofResponse,
   SyncTodayResponse,
 } from "@workspace/api-zod";
-import { getOrCreateUser } from "../lib/user";
+import { requireUser } from "../lib/user";
 import { todayInTimezone } from "../lib/dates";
 import {
   ChallengePausedError,
@@ -21,8 +21,9 @@ import {
 
 const router: IRouter = Router();
 
-router.get("/logs", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/logs", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.json([]);
@@ -36,8 +37,9 @@ router.get("/logs", async (_req, res): Promise<void> => {
   res.json(ListLogsResponse.parse(logs.map(logToWire)));
 });
 
-router.get("/logs/today", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/logs/today", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -54,7 +56,8 @@ router.put("/logs/today/proof", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const user = await getOrCreateUser();
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -99,8 +102,9 @@ router.put("/logs/today/proof", async (req, res): Promise<void> => {
   res.json(UpdateTodayProofResponse.parse(logToWire(updated)));
 });
 
-router.post("/logs/today/sync", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.post("/logs/today/sync", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });

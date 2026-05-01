@@ -8,7 +8,7 @@ import {
 import { fetchLeetcodeStats } from "../lib/leetcode";
 import { fetchGithubActivityForDate } from "../lib/github";
 import { todayInTimezone } from "../lib/dates";
-import { getOrCreateUser } from "../lib/user";
+import { requireUser } from "../lib/user";
 
 const router: IRouter = Router();
 
@@ -33,7 +33,8 @@ router.get(
       res.status(400).json({ error: parsed.error.message });
       return;
     }
-    const user = await getOrCreateUser();
+    const user = await requireUser(req, res);
+    if (!user) return;
     const today = todayInTimezone(user.timezone);
     const activity = await fetchGithubActivityForDate(
       parsed.data.username,

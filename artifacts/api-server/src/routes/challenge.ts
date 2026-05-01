@@ -12,7 +12,7 @@ import {
   CancelChallengeBody,
   CancelChallengeResponse,
 } from "@workspace/api-zod";
-import { getOrCreateUser } from "../lib/user";
+import { requireUser } from "../lib/user";
 import {
   todayInTimezone,
   addDaysToDate,
@@ -27,8 +27,9 @@ import { CHALLENGE_TEMPLATES } from "../lib/templates";
 
 const router: IRouter = Router();
 
-router.get("/challenge", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.get("/challenge", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   const today = todayInTimezone(user.timezone);
   res.json(
@@ -44,7 +45,8 @@ router.post("/challenge", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const user = await getOrCreateUser();
+  const user = await requireUser(req, res);
+  if (!user) return;
   const today = todayInTimezone(user.timezone);
   const endDate = addDaysToDate(today, parsed.data.durationDays - 1);
 
@@ -97,7 +99,8 @@ router.post("/challenge/pause", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Reason is required" });
     return;
   }
-  const user = await getOrCreateUser();
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -125,7 +128,6 @@ router.post("/challenge/pause", async (req, res): Promise<void> => {
     res.status(500).json({ error: "Failed to pause challenge" });
     return;
   }
-  // Mark today's log as paused too so the UI reflects the new state immediately.
   const log = await ensureLogExists(updated, today);
   await db
     .update(dailyLogsTable)
@@ -134,8 +136,9 @@ router.post("/challenge/pause", async (req, res): Promise<void> => {
   res.json(PauseChallengeResponse.parse(challengeToWire(updated, today)));
 });
 
-router.post("/challenge/resume", async (_req, res): Promise<void> => {
-  const user = await getOrCreateUser();
+router.post("/challenge/resume", async (req, res): Promise<void> => {
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });
@@ -147,10 +150,7 @@ router.post("/challenge/resume", async (_req, res): Promise<void> => {
   }
   const today = todayInTimezone(user.timezone);
   const pauseStart = challenge.pausedAt;
-  // Days the challenge spent paused (inclusive of the start day, exclusive
-  // of today — today resumes immediately).
   const daysOff = Math.max(1, diffDaysInclusive(pauseStart, today));
-  // Backfill every day in the pause window as "paused" so the heatmap reflects it.
   for (let d = 0; d < daysOff; d += 1) {
     const iso = addDaysToDate(pauseStart, d);
     if (iso > today) break;
@@ -184,7 +184,6 @@ router.post("/challenge/resume", async (_req, res): Promise<void> => {
     res.status(500).json({ error: "Failed to resume challenge" });
     return;
   }
-  // Reset today's log to pending so the user can grind today.
   const todayLog = await ensureLogExists(updated, today);
   if (todayLog.status === "paused") {
     await db
@@ -206,7 +205,8 @@ router.post("/challenge/cancel", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Reason is required" });
     return;
   }
-  const user = await getOrCreateUser();
+  const user = await requireUser(req, res);
+  if (!user) return;
   const challenge = await getActiveChallenge(user.id);
   if (!challenge) {
     res.status(404).json({ error: "No active challenge" });

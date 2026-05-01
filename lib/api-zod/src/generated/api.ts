@@ -8,6 +8,45 @@
 import * as zod from "zod";
 
 /**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentAuthUserHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const GetCurrentAuthUserResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.string(),
+      email: zod.string().nullable(),
+      firstName: zod.string().nullable(),
+      lastName: zod.string().nullable(),
+      profileImageUrl: zod.string().nullable(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary Start the browser OIDC login flow
+ */
+export const BeginBrowserLoginQueryParams = zod.object({
+  returnTo: zod.coerce.string().optional(),
+});
+
+/**
+ * @summary Complete the browser OIDC login flow
+ */
+export const HandleBrowserLoginCallbackQueryParams = zod.object({
+  code: zod.coerce.string().optional(),
+  state: zod.coerce.string().optional(),
+  iss: zod.coerce.string().optional(),
+});
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,7 +57,7 @@ export const HealthCheckResponse = zod.object({
  * @summary Get the current user profile
  */
 export const GetProfileResponse = zod.object({
-  id: zod.number(),
+  id: zod.string(),
   displayName: zod.string().nullish(),
   leetcodeUsername: zod.string().nullish(),
   githubUsername: zod.string().nullish(),
@@ -36,7 +75,7 @@ export const UpdateProfileBody = zod.object({
 });
 
 export const UpdateProfileResponse = zod.object({
-  id: zod.number(),
+  id: zod.string(),
   displayName: zod.string().nullish(),
   leetcodeUsername: zod.string().nullish(),
   githubUsername: zod.string().nullish(),

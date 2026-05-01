@@ -7,6 +7,10 @@
  */
 
 export * from "./activeChallengeResponse";
+export * from "./authorizationSessionHeaderParameter";
+export * from "./authUser";
+export * from "./authUserEnvelope";
+export * from "./beginBrowserLoginParams";
 export * from "./cancelChallengeInput";
 export * from "./cancelChallengeResult";
 export * from "./challenge";
@@ -18,6 +22,7 @@ export * from "./dailyLogStatus";
 export * from "./dashboardSummary";
 export * from "./difficultyMix";
 export * from "./githubSnapshot";
+export * from "./handleBrowserLoginCallbackParams";
 export * from "./healthStatus";
 export * from "./heatmapDay";
 export * from "./leetcodeSnapshot";

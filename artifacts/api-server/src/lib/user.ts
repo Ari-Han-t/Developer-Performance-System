@@ -1,26 +1,27 @@
 import { db, usersTable, type User } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import type { Request, Response } from "express";
 
-export const SINGLETON_USER_ID = 1;
-
-export async function getOrCreateUser(): Promise<User> {
-  const [existing] = await db
+export async function getUserById(id: string): Promise<User | null> {
+  const [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.id, SINGLETON_USER_ID));
-  if (existing) return existing;
-  const [created] = await db
-    .insert(usersTable)
-    .values({
-      id: SINGLETON_USER_ID,
-      displayName: null,
-      leetcodeUsername: null,
-      githubUsername: null,
-      timezone: "UTC",
-    })
-    .returning();
-  if (!created) {
-    throw new Error("Failed to create singleton user");
+    .where(eq(usersTable.id, id));
+  return user ?? null;
+}
+
+export async function requireUser(
+  req: Request,
+  res: Response,
+): Promise<User | null> {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({ error: "Unauthorized" });
+    return null;
   }
-  return created;
+  const user = await getUserById(req.user.id);
+  if (!user) {
+    res.status(401).json({ error: "User not found" });
+    return null;
+  }
+  return user;
 }

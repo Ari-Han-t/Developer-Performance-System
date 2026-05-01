@@ -3,6 +3,7 @@ import {
   serial,
   text,
   integer,
+  varchar,
   boolean,
   date,
   timestamp,
@@ -10,7 +11,7 @@ import {
 
 export const challengesTable = pgTable("challenges", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
+  userId: varchar("user_id").notNull(),
   title: text("title").notNull(),
   startDate: date("start_date").notNull(),
   endDate: date("end_date").notNull(),

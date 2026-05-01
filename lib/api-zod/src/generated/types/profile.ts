@@ -7,7 +7,7 @@
  */
 
 export interface Profile {
-  id: number;
+  id: string;
   displayName?: string | null;
   leetcodeUsername?: string | null;
   githubUsername?: string | null;

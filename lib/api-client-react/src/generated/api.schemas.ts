@@ -5,12 +5,24 @@
  * ProofTrack API
  * OpenAPI spec version: 0.1.0
  */
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  profileImageUrl: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
 export interface HealthStatus {
   status: string;
 }
 
 export interface Profile {
-  id: number;
+  id: string;
   displayName?: string | null;
   leetcodeUsername?: string | null;
   githubUsername?: string | null;
@@ -212,6 +224,21 @@ export interface GithubSnapshot {
   ok: boolean;
   message?: string | null;
 }
+
+/**
+ * Opaque session token — `Bearer <sid>`.
+ */
+export type AuthorizationSessionHeaderParameter = string;
+
+export type BeginBrowserLoginParams = {
+  returnTo?: string;
+};
+
+export type HandleBrowserLoginCallbackParams = {
+  code?: string;
+  state?: string;
+  iss?: string;
+};
 
 export type PreviewLeetcodeParams = {
   username: string;

@@ -16,7 +16,7 @@ export class ChallengePausedError extends Error {
 }
 
 export async function getActiveChallenge(
-  userId: number,
+  userId: string,
 ): Promise<Challenge | null> {
   const [challenge] = await db
     .select()
