@@ -87,9 +87,10 @@ export default function Profile() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
-      <div className="border-b border-border pb-6">
+      <div className="relative border-b border-primary/20 pb-6">
+        <div className="absolute bottom-0 left-0 h-px w-36 bg-gradient-to-r from-primary via-accent to-transparent" />
         <div className="text-xs font-mono text-primary mb-1 uppercase tracking-widest">Configuration</div>
-        <h1 className="text-3xl font-bold tracking-tight">Identity & Integrations</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-holo">Identity & Integrations</h1>
         <p className="text-muted-foreground mt-1">
           Connect your telemetry sources. If it's not tracked, it didn't happen.
         </p>
@@ -98,7 +99,7 @@ export default function Profile() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Settings Form */}
         <div className="space-y-6">
-          <Card className="border-border bg-card shadow-none">
+          <Card className="future-card shadow-none">
             <CardHeader>
               <CardTitle className="font-mono text-lg uppercase tracking-wider">Operator Profile</CardTitle>
             </CardHeader>
@@ -136,7 +137,7 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-card shadow-none">
+          <Card className="future-card shadow-none">
             <CardHeader>
               <CardTitle className="font-mono text-lg uppercase tracking-wider text-primary">Data Sources</CardTitle>
               <CardDescription>Target endpoints for daily telemetry.</CardDescription>
@@ -181,7 +182,7 @@ export default function Profile() {
               </div>
             </CardContent>
             <CardFooter className="bg-secondary/50 border-t border-border pt-6">
-              <Button onClick={handleSave} disabled={updateProfile.isPending} className="w-full font-mono font-bold">
+              <Button onClick={handleSave} disabled={updateProfile.isPending} className="neon-button w-full font-mono font-bold">
                 <Save className="w-4 h-4 mr-2" />
                 WRITE CONFIGURATION
               </Button>

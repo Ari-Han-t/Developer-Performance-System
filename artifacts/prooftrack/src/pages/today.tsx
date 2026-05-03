@@ -119,13 +119,14 @@ export default function Today() {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-border pb-6">
+      <div className="relative flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-primary/20 pb-6">
+        <div className="absolute bottom-0 left-0 h-px w-36 bg-gradient-to-r from-primary via-accent to-transparent" />
         <div>
           <div className="text-xs font-mono text-primary mb-1 uppercase tracking-widest">Day {todayLog.dayIndex} / {challenge.durationDays}</div>
-          <h1 className="text-3xl font-bold tracking-tight">Verification Matrix</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-holo">Verification Matrix</h1>
         </div>
         
-        <div className={`px-6 py-3 rounded border-2 font-mono font-bold uppercase tracking-widest text-lg ${getStatusColor(todayLog.status)}`}>
+        <div className={`status-glow px-6 py-3 border-2 font-mono font-bold uppercase tracking-widest text-lg ${getStatusColor(todayLog.status)}`}>
           {todayLog.status === 'pending' ? 'Verification Pending' :
            todayLog.status === 'complete' ? 'Mission Accomplished' :
            todayLog.status === 'saved' ? 'Minimum Viable Day' : 'Execution Failed'}
@@ -134,7 +135,7 @@ export default function Today() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-border bg-card shadow-none">
+          <Card className="future-card shadow-none">
             <CardHeader className="pb-4">
               <CardTitle className="font-mono uppercase tracking-wider">Manual Entry</CardTitle>
               <CardDescription>
@@ -167,7 +168,7 @@ export default function Today() {
               <Button 
                 onClick={handleSave} 
                 disabled={updateProof.isPending}
-                className="w-full font-mono font-bold"
+                className="neon-button w-full font-mono font-bold"
               >
                 {updateProof.isPending ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                 COMMIT LOG
@@ -177,7 +178,7 @@ export default function Today() {
         </div>
 
         <div className="space-y-6">
-          <Card className="border-border bg-card shadow-none">
+          <Card className="future-card shadow-none">
             <CardHeader className="pb-4 flex flex-row items-center justify-between">
               <CardTitle className="font-mono uppercase tracking-wider text-sm text-primary">Telemetry</CardTitle>
               <Button size="icon" variant="ghost" onClick={handleSync} disabled={syncToday.isPending} className="h-8 w-8 text-primary hover:bg-primary/20">

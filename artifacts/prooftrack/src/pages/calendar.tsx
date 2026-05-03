@@ -71,17 +71,18 @@ export default function Calendar() {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
+      <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-primary/20 pb-6">
+        <div className="absolute bottom-0 left-0 h-px w-36 bg-gradient-to-r from-primary via-accent to-transparent" />
         <div>
           <div className="text-xs font-mono text-primary mb-1 uppercase tracking-widest">Chronology</div>
-          <h1 className="text-3xl font-bold tracking-tight">Execution Heatmap</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-holo">Execution Heatmap</h1>
           <p className="text-muted-foreground mt-1">
             Visual record of protocol adherence. Scars are permanent.
           </p>
         </div>
       </div>
 
-      <Card className="border-border bg-card shadow-none overflow-hidden">
+      <Card className="future-card shadow-none overflow-hidden">
         <CardContent className="p-8">
           <div className="flex justify-between items-end mb-8 text-xs font-mono text-muted-foreground uppercase">
             <span>Day 1</span>

@@ -148,10 +148,11 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
+      <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-primary/20 pb-6">
+        <div className="absolute bottom-0 left-0 h-px w-36 bg-gradient-to-r from-primary via-accent to-transparent" />
         <div>
           <div className="text-xs font-mono text-primary mb-1 uppercase tracking-widest">Protocol Active</div>
-          <h1 className="text-3xl font-bold tracking-tight">{challenge?.title}</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-holo">{challenge?.title}</h1>
           <p className="text-muted-foreground mt-1">
             Day <span className="text-foreground font-mono font-bold">{challenge?.currentDayIndex}</span> of {challenge?.durationDays}
           </p>
@@ -159,7 +160,7 @@ export default function Dashboard() {
         
         <div className="flex items-center gap-3 flex-wrap">
           {streak?.todayStatus && (
-            <div className={`px-4 py-2 rounded font-mono font-bold uppercase tracking-wider text-sm border ${getStatusColor(streak.todayStatus)}`}>
+            <div className={`status-glow px-4 py-2 font-mono font-bold uppercase tracking-wider text-sm border ${getStatusColor(streak.todayStatus)}`}>
               {getStatusLabel(streak.todayStatus)}
             </div>
           )}
@@ -168,7 +169,7 @@ export default function Dashboard() {
               variant="outline" 
               onClick={handleSync}
               disabled={syncToday.isPending}
-              className="font-mono text-xs h-10 border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
+              className="neon-button font-mono text-xs h-10 border-primary/50 text-primary hover:bg-primary/10 hover:text-primary"
             >
               <RefreshCw className={`mr-2 h-4 w-4 ${syncToday.isPending ? "animate-spin" : ""}`} />
               SYNC TELEMETRY
@@ -211,7 +212,7 @@ export default function Dashboard() {
 
       {/* Today's Objectives */}
       {!isPaused && (
-        <Card className="border-border bg-card shadow-none">
+        <Card className="future-card shadow-none">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2">
@@ -269,7 +270,7 @@ export default function Dashboard() {
                       )}
                     </div>
                     <div className="text-2xl font-bold font-mono">
-                      {proofDone ? "✓" : "—"}
+                      {proofDone ? "OK" : "--"}
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {proofDone
@@ -286,8 +287,9 @@ export default function Dashboard() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border bg-card shadow-none">
+        <Card className="future-card shadow-none">
           <CardContent className="p-6">
+            <div className="metric-orbit" />
             <div className="flex items-center justify-between space-y-0 pb-2">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Progress</p>
               <Activity className="h-4 w-4 text-primary" />
@@ -304,8 +306,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-none">
+        <Card className="future-card shadow-none">
           <CardContent className="p-6">
+            <div className="metric-orbit" />
             <div className="flex items-center justify-between space-y-0 pb-2">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Current Streak</p>
               <Flame className={`h-4 w-4 ${streak?.currentStreak ? 'text-chart-2' : 'text-muted-foreground'}`} />
@@ -319,8 +322,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-none">
+        <Card className="future-card shadow-none">
           <CardContent className="p-6">
+            <div className="metric-orbit" />
             <div className="flex items-center justify-between space-y-0 pb-2">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Problems</p>
               <Target className="h-4 w-4 text-primary" />
@@ -334,8 +338,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-none">
+        <Card className="future-card shadow-none">
           <CardContent className="p-6">
+            <div className="metric-orbit" />
             <div className="flex items-center justify-between space-y-0 pb-2">
               <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Commits</p>
               <GitCommit className="h-4 w-4 text-primary" />
@@ -352,7 +357,7 @@ export default function Dashboard() {
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 border-border bg-card shadow-none">
+        <Card className="future-card lg:col-span-2 shadow-none">
           <CardHeader>
             <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground">Weekly Throughput</CardTitle>
           </CardHeader>
@@ -390,7 +395,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-none">
+        <Card className="future-card shadow-none">
           <CardHeader>
             <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground">Difficulty Vector</CardTitle>
           </CardHeader>

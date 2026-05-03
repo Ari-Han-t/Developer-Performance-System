@@ -46,15 +46,16 @@ export default function Feed() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-3xl mx-auto">
-      <div className="border-b border-border pb-6">
+      <div className="relative border-b border-primary/20 pb-6">
+        <div className="absolute bottom-0 left-0 h-px w-36 bg-gradient-to-r from-primary via-accent to-transparent" />
         <div className="text-xs font-mono text-primary mb-1 uppercase tracking-widest">Timeline</div>
-        <h1 className="text-3xl font-bold tracking-tight">Proof Feed</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-holo">Proof Feed</h1>
         <p className="text-muted-foreground mt-1">
           Unfiltered execution logs. Talk is cheap; show me the code.
         </p>
       </div>
 
-      <div className="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-border">
+      <div className="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-primary/70 before:via-border before:to-accent/70">
         {feed.map((entry) => (
           <div key={entry.date} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
             {/* Timeline dot */}
@@ -70,7 +71,7 @@ export default function Feed() {
             </div>
             
             {/* Card */}
-            <Card className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-card border-border shadow-none hover:border-primary/50 transition-colors">
+            <Card className="future-card w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] shadow-none hover:border-primary/50 transition-colors">
               <CardContent className="p-5">
                 <div className="flex justify-between items-start mb-4">
                   <div>

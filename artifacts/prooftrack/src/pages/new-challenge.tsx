@@ -95,23 +95,24 @@ export default function NewChallenge() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl mx-auto">
-      <div className="border-b border-border pb-6 flex justify-between items-end">
+      <div className="relative border-b border-primary/20 pb-6 flex justify-between items-end">
+        <div className="absolute bottom-0 left-0 h-px w-36 bg-gradient-to-r from-primary via-accent to-transparent" />
         <div>
           <div className="text-xs font-mono text-primary mb-1 uppercase tracking-widest">System Configuration</div>
-          <h1 className="text-3xl font-bold tracking-tight">Initialize Protocol</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-holo">Initialize Protocol</h1>
           <p className="text-muted-foreground mt-1">
             Commit to a regiment. Starting a new protocol will archive any active challenge.
           </p>
         </div>
-        <div className="hidden sm:flex bg-secondary p-1 rounded font-mono text-xs font-bold">
+        <div className="hidden border border-primary/20 bg-secondary/70 p-1 font-mono text-xs font-bold shadow-[0_0_22px_hsl(var(--primary)/0.08)] backdrop-blur sm:flex">
           <button 
-            className={`px-4 py-2 rounded transition-colors ${mode === 'select' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            className={`px-4 py-2 transition-colors ${mode === 'select' ? 'bg-primary/15 text-primary shadow-sm' : 'text-muted-foreground'}`}
             onClick={() => setMode('select')}
           >
             TEMPLATES
           </button>
           <button 
-            className={`px-4 py-2 rounded transition-colors ${mode === 'custom' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+            className={`px-4 py-2 transition-colors ${mode === 'custom' ? 'bg-primary/15 text-primary shadow-sm' : 'text-muted-foreground'}`}
             onClick={() => setMode('custom')}
           >
             CUSTOM
@@ -120,15 +121,15 @@ export default function NewChallenge() {
       </div>
 
       {/* Mobile toggle */}
-      <div className="flex sm:hidden bg-secondary p-1 rounded font-mono text-xs font-bold">
+      <div className="flex sm:hidden border border-primary/20 bg-secondary/70 p-1 font-mono text-xs font-bold">
         <button 
-          className={`flex-1 py-2 rounded transition-colors ${mode === 'select' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+          className={`flex-1 py-2 transition-colors ${mode === 'select' ? 'bg-primary/15 text-primary shadow-sm' : 'text-muted-foreground'}`}
           onClick={() => setMode('select')}
         >
           TEMPLATES
         </button>
         <button 
-          className={`flex-1 py-2 rounded transition-colors ${mode === 'custom' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+          className={`flex-1 py-2 transition-colors ${mode === 'custom' ? 'bg-primary/15 text-primary shadow-sm' : 'text-muted-foreground'}`}
           onClick={() => setMode('custom')}
         >
           CUSTOM
@@ -138,9 +139,9 @@ export default function NewChallenge() {
       {mode === "select" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {templates?.map((t) => (
-            <Card key={t.id} className="border-border bg-card shadow-none flex flex-col hover:border-primary/50 transition-colors group">
+            <Card key={t.id} className="future-card shadow-none flex flex-col hover:border-primary/50 transition-all duration-300 group hover:-translate-y-1">
               <CardHeader>
-                <div className="w-10 h-10 bg-primary/10 flex items-center justify-center rounded mb-4 group-hover:bg-primary/20 transition-colors">
+                <div className="w-10 h-10 bg-primary/10 flex items-center justify-center mb-4 border border-primary/20 group-hover:bg-primary/20 transition-colors shadow-[0_0_18px_hsl(var(--primary)/0.14)]">
                   <Target className="w-5 h-5 text-primary" />
                 </div>
                 <CardTitle className="font-mono">{t.title}</CardTitle>
@@ -165,11 +166,11 @@ export default function NewChallenge() {
                     <span className="font-bold">{t.requireProjectProof ? 'Required' : 'Optional'}</span>
                   </div>
                   {t.mvdProblems > 0 || t.mvdCommits > 0 ? (
-                    <div className="bg-chart-2/10 text-chart-2 text-xs p-2 rounded mt-2 border border-chart-2/20 text-center">
+                    <div className="bg-chart-2/10 text-chart-2 text-xs p-2 mt-2 border border-chart-2/20 text-center">
                       MVD: {t.mvdProblems} DSA / {t.mvdCommits} Commits
                     </div>
                   ) : (
-                    <div className="bg-chart-3/10 text-chart-3 text-xs p-2 rounded mt-2 border border-chart-3/20 text-center">
+                    <div className="bg-chart-3/10 text-chart-3 text-xs p-2 mt-2 border border-chart-3/20 text-center">
                       Hardcore: No MVD allowed.
                     </div>
                   )}
@@ -177,7 +178,7 @@ export default function NewChallenge() {
               </CardContent>
               <CardFooter>
                 <Button 
-                  className="w-full font-mono group-hover:bg-primary group-hover:text-primary-foreground" 
+                  className="neon-button w-full font-mono group-hover:bg-primary group-hover:text-primary-foreground" 
                   onClick={() => handleCreate(t)}
                   disabled={createChallenge.isPending}
                 >
@@ -189,7 +190,7 @@ export default function NewChallenge() {
           ))}
         </div>
       ) : (
-        <Card className="border-border bg-card shadow-none max-w-2xl">
+        <Card className="future-card shadow-none max-w-2xl">
           <CardHeader>
             <CardTitle className="font-mono">Custom Parameters</CardTitle>
             <CardDescription>Define your own rules of engagement.</CardDescription>
@@ -210,14 +211,15 @@ export default function NewChallenge() {
                 <Label className="font-mono uppercase text-xs text-primary">Focus Vectors</Label>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {focusOptions.map(opt => (
-                    <span 
+                    <button
+                      type="button"
                       key={opt}
                       onClick={() => toggleFocus(opt)}
-                      className={`text-xs px-2 py-1 border rounded cursor-pointer select-none font-mono transition-colors
+                      className={`text-xs px-2 py-1 border cursor-pointer select-none font-mono transition-colors
                         ${focusAreas.includes(opt) ? 'bg-primary text-primary-foreground border-primary' : 'bg-background border-border text-muted-foreground'}`}
                     >
                       {opt}
-                    </span>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -265,7 +267,7 @@ export default function NewChallenge() {
           </CardContent>
           <CardFooter className="bg-secondary/50 border-t border-border p-6">
             <Button 
-              className="w-full font-mono font-bold text-lg h-12" 
+              className="neon-button w-full font-mono font-bold text-lg h-12" 
               onClick={() => handleCreate()}
               disabled={createChallenge.isPending || !title || duration < 1 || (dailyProbs === 0 && dailyCommits === 0 && !reqProof)}
             >
